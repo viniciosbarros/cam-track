@@ -87,3 +87,21 @@ curl -X GET "http://localhost:8000/v1/history?limit=2&camera_id=cam01"
     }
     }
     ```
+
+
+## Frontend
+
+React basico para inserção de eventos, visualização de alerta e consulta a historico.
+
+```bash
+cd frontend
+cp .env.example src/.env
+npm install
+npm run dev
+```
+
+Para acessar via browser:
+
+```
+http://localhost:5173/
+```
