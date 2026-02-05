@@ -4,6 +4,14 @@
 
 Controle de eventos utilizando entradas de ocorrências detectadas por camera.
 
+Observações sobre a implementação:
+
+Na API a regra de alerta foi mantida de forma simples e isolada, mas em produção poderia ser configurável via banco de dados ou regras de serviço, permitindo ativar ou desativar alertas sem deploy.
+
+Endpoint de evento é requerimento, o endpoint de historico é adicional, mas serve para consulta de eventos passados, promovendo fácil visualização de casos. O retorno esta limitado por default em 10 indices do banco, mas pode ser parametrizado no request o que ajuda integração com outros sistemas. Em caso de crescimento exponencial do banco de dados, técnicas de paginação e offset pode ser utilizadas para evitar latência.
+
+
+
 
 ## API
 
@@ -32,13 +40,13 @@ curl -X POST "http://localhost:8000/v1/event" -H "Content-Type: application/json
 Consulta histórico de eventos registrados:
 
 ```bash
-curl -X GET "http://localhost:8000/v1/history"
+curl -X GET "http://localhost:8000/v1/history?limit=2&camera_id=cam01"
 ```
 
 *(limitado aos últimos 10 eventos)
 
 ### Endpoints disponiveis:
-- [POST] /v1/event
+- **[POST] /v1/event**
 
     Request ex.:
 
@@ -55,12 +63,27 @@ curl -X GET "http://localhost:8000/v1/history"
         "alert":true
     }
     ```
-- [GET] /v1/history
+
+- **[GET] /v1/history**
+
+    Parametros ex.:
+    - limit: INTEGER
+    - camera_id: TEXT
     
     Resposta ex.:
     
     ```JSON
     {
-        "alert":true
+    "camera_id": "cam01",
+    "event_type": "queda",
+    "timestamp": 123456789,
+    "created_at": "2026-02-05 13:52:09"
+    },
+    {
+    "camera_id": "cam02",
+    "event_type": "normal",
+    "timestamp": 123456789,
+    "created_at": "2026-02-05 13:52:29"
+    }
     }
     ```

@@ -1,5 +1,4 @@
 from pydantic import BaseModel, Field
-from typing import Literal
 
 class Event(BaseModel):
     camera_id: str = Field(min_length=1, max_length=64)
@@ -9,3 +8,5 @@ class Event(BaseModel):
 class EventOut(BaseModel):
     alert: bool
 
+class EventStored(Event):
+    created_at: str
