@@ -22,6 +22,7 @@ export default function App() {
   const [history, setHistory] = useState([]);
   const [historyError, setHistoryError] = useState(null);
   const [historyLoading, setHistoryLoading] = useState(false);
+  const [lastAlert, setLastAlert] = useState(null);
 
   const fetchHistory = useCallback(async () => {
     setHistoryError(null);
@@ -56,13 +57,15 @@ export default function App() {
   const handleFormSubmit = async (e) => {
     e.preventDefault();
     setStatus({ loading: true, data: null, error: null });
+    setLastAlert(null);
 
     try {
-      await eventService.sendEvent({
+      const response = await eventService.sendEvent({
         ...formData,
         timestamp: Number(formData.timestamp)
       });
       setStatus({ loading: false, data: "Evento registrado", error: null });
+      setLastAlert(Boolean(response?.alert));
       await fetchHistory();
     } catch (err) {
       setStatus({ loading: false, data: null, error: err.message });
@@ -84,7 +87,7 @@ export default function App() {
           <InputField label="Evento" name="event_type" value={formData.event_type} onChange={handleChange} />
           
           <div className="space-y-1">
-            <label className="text-sm font-medium text-gray-500">Data/Hora</label>
+            <label className="text-sm font-medium text-gray-500">Timestamp</label>
             <div className="flex gap-2">
               <input
                 type="number"
@@ -102,6 +105,18 @@ export default function App() {
           <button type="submit" disabled={status.loading} className="w-full bg-blue-600 hover:bg-blue-700 text-white p-3 rounded font-medium shadow-lg transition-transform active:scale-95 disabled:opacity-50">
             {status.loading ? "Enviando..." : "Registrar Evento"}
           </button>
+
+        {lastAlert != null && !status.error && (
+            <div
+                className={`text-2xl p-2 rounded border ${
+                    lastAlert
+                    ? "bg-red-50 border-red-200 text-red-700"
+                    : "bg-green-50 border-green-200 text-green-700"
+                }`}
+            >
+                {lastAlert ? "Alerta: Sim ": "Alerta: Não"}
+            </div>
+        )}
 
           {status.error && <p className="text-red-500 text-sm">{status.error}</p>}
         </form>

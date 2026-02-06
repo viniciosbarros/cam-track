@@ -23,7 +23,7 @@ export const eventService = {
     const params = new URLSearchParams({ limit: String(limit), offset: String(offset) });
     if (camera_id) params.append("camera_id", camera_id);
 
-    const response = await fetch(`${API_URL}/v1/histor?${params.toString()}`);
+    const response = await fetch(`${API_URL}/v1/history?${params.toString()}`);
     if (!response.ok) { 
       throw new Error("erro ao carregar historico");
     }
